@@ -68,7 +68,7 @@ Specifies the port number for communication. Allows you to find the process afte
 
 ### Proxy
 
-See [Load balancing](#load-balancing).
+See **[Load balancing](#load-balancing)**.
 
 ### Output example
 
