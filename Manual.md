@@ -72,7 +72,7 @@ See **[Load balancing](#load-balancing)**.
 
 ### Output example
 
-So if we created 5 **TOR** processes by **Multitor** example output will be given:
+So if we created 5 **TOR** processes by **multitor** example output will be given:
 
 ```bash
 multitor --init 5 -u debian-tor --socks-port 9000 --control-port 9900 --proxy http 
