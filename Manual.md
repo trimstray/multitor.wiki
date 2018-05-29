@@ -72,12 +72,18 @@ See **[Load balancing](#load-balancing)**.
 
 ### Output example
 
-So if We created 2 **TOR** processes by **Multitor** example output will be given:
+So if we created 5 **TOR** processes by **Multitor** example output will be given:
 
-<p align="center">
-    <img src="https://github.com/trimstray/multitor/blob/master/doc/img/multitor_output_2.png"
-        alt="Master">
-</p>
+```bash
+multitor --init 5 -u debian-tor --socks-port 9000 --control-port 9900 --proxy http 
+
+     Set processes: 5
+           Created: 5
+       Not created: 0
+  Control password: 1RPteKwntmxCM9KRc2
+
+       Proxy state: running (http proxy)
+```
 
 ## Load balancing
 
