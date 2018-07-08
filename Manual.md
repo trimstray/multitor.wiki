@@ -162,7 +162,7 @@ Communication through **socks proxy** takes place without a cache (except browse
 
 ### Polipo
 
-#### Frontend: Polipo, Broker: HAProxy
+###### Frontend: Polipo, Broker: HAProxy
 
 Communication architecture:
 
