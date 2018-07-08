@@ -75,14 +75,14 @@ See **[Load balancing](#load-balancing)**.
 So if we created 5 **TOR** processes by **multitor** example output will be given:
 
 ```bash
-multitor --init 5 -u debian-tor --socks-port 9000 --control-port 9900 --proxy http 
+multitor --init 5 -u debian-tor --socks-port 9000 --control-port 9900 --proxy privoxy
 
      Set processes: 5
            Created: 5
        Not created: 0
-  Control password: 1RPteKwntmxCM9KRc2
+  Control password: TI24tO2k0E8f8jqoIr
 
-       Proxy state: running (http proxy)
+       Proxy state: running (privoxy » haproxy » socks)
 ```
 
 ## Load balancing
