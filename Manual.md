@@ -89,11 +89,11 @@ multitor --init 5 -u debian-tor --socks-port 9000 --control-port 9900 --proxy pr
 
 **Multitor** uses two type of proxy to create a load balancing mechanism -  these are **socks proxy** and **http proxy**. Each of these types is good but its purpose is slightly different.
 
-For browsing websites (generally for **http/https** traffic) it is recommended to use **http proxy**. In this configuration, the **polipo** service is used, which has many very useful functions (including cache memory) which in the case of **TOR** is not always well-aimed. In addition, we are confident in better handling of ssl traffic.
+For browsing websites (generally for **http/https** traffic) it is recommended to use **http proxy**. In this configuration, the **polipo**, **privoxy** or **hpts** services are used, which has many very useful functions (including cache memory) which in the case of **TOR** is not always well-aimed. In addition, we are confident in better handling of ssl traffic.
 
 The **socks proxy** type is also reliable, however, when browsing websites through **TOR** nodes it can cause more problems.
 
-**Multitor** uses **HAProxy** to create a local proxy server for all created **TOR** or **Polipo** instances and distribute traffic between them (round-robing). The default configuration is in `templates/haproxy-template.cfg`.
+**Multitor** uses **HAProxy** to create a local proxy server for all created **TOR** or **http-proxy** instances and distribute traffic between them (round-robing). The default configuration is in `templates/haproxy-template.cfg`.
 
 > **HAProxy** uses **16379** to communication, so all of your services to use the load balancer should have this port number.
 
