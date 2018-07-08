@@ -87,15 +87,30 @@ multitor --init 5 -u debian-tor --socks-port 9000 --control-port 9900 --proxy pr
 
 ## Load balancing
 
-**Multitor** uses two type of proxy to create a load balancing mechanism -  these are **socks proxy** and **http proxy**. Each of these types is good but its purpose is slightly different.
+**Multitor** uses two type of proxy to create a load balancing mechanism -  these are **socks proxy** and **http-proxy**. Each of these types is good but its purpose is slightly different.
 
-For browsing websites (generally for **http/https** traffic) it is recommended to use **http proxy**. In this configuration, the **polipo**, **privoxy** or **hpts** services are used, which has many very useful functions (including cache memory) which in the case of **TOR** is not always well-aimed. In addition, we are confident in better handling of ssl traffic.
+For browsing websites (generally for **http/https** traffic) it is recommended to use **http proxy**. In this configuration, the **polipo**, **privoxy** or **hpts** services are used, which has many very useful functions which in the case of **TOR** is not always well-aimed. In addition, we are confident in better handling of ssl traffic.
 
 The **socks proxy** type is also reliable, however, when browsing websites through **TOR** nodes it can cause more problems.
 
-**Multitor** uses **HAProxy** to create a local proxy server for all created **TOR** or **http-proxy** instances and distribute traffic between them (round-robing). The default configuration is in `templates/haproxy-template.cfg`.
+## Types of connection
 
-> **HAProxy** uses **16379** to communication, so all of your services to use the load balancer should have this port number.
+**Multitor** provides two types of connection:
+
+- **http-to-haproxy-to-socks**
+  - the frontend process is **http-proxy**
+  - the broker process is a **HAProxy**
+  - the backend process is a **socks**
+- **haproxy-to-http-to-socks**
+  - the frontend process is **HAProxy**
+  - the broker process is a **http-proxy**
+  - the backend process is a **socks**
+
+Default **Multitor** uses **http-proxy** to create a local proxy server for all created **TOR** instances. The next services is **HAProxy** which distribute traffic (round-robin) between **TOR** processes.
+
+If you want to change this, add `--haproxy` param.
+
+The default configuration file for **HAProxy** is in `templates/haproxy-template.cfg`.
 
 ### SOCKS Proxy
 
@@ -120,7 +135,7 @@ multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy so
 After launching, let's see the working processes:
 
 ```bash
-netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo"
+netstat -tapn | grep LISTEN | grep "tor\|haproxy"
 tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      28976/tor
 tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      29039/tor
 tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      28976/tor
@@ -145,7 +160,9 @@ req  4: 178.175.135.99
 
 Communication through **socks proxy** takes place without a cache (except browsers that have their own cache). **Curl** and other low-level programs should work without any problems.
 
-### HTTP Proxy
+### Polipo
+
+#### Frontend: Polipo, Broker: HAProxy
 
 Communication architecture:
 
