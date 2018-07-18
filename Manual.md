@@ -50,7 +50,7 @@ Specifies the port number for communication. Allows you to find the process afte
 
 ### New TOR identity
 
-> There is a "*Use new identity*" button in TOR Browser or Vidalia. It sends a signal to the control port of TOR, to switch to a new identity. An alternative solution is to restart the **multitor** or wait for the time defined in the `NewCircuitPeriod` variable, which default value is **30s**.
+> There is a "*Use new identity*" button in TOR Browser or Vidalia. It sends a signal to the control port of TOR, to switch to a new identity. An alternative solution is to restart the **multitor** or wait for the time defined in the `NewCircuitPeriod` variable, which default value is **15s**.
 
 If there is a need to create a new identity:
 
@@ -67,6 +67,31 @@ We set up creating a new identity for **TOR** process:
 Specifies the port number for communication. Allows you to find the process after this port number:
 
 - `--socks-port 9000`
+
+### TOR options
+
+By default, **TOR** instances are init with the following options:
+
+```bash
+sudo -u "$_arg_uname" tor -f "${_torrc_config}" \
+     --RunAsDaemon 1 \
+     --CookieAuthentication 0 \
+     --SocksPort "$_arg_socks" \
+     --ControlPort "$_arg_control" \
+     --PidFile "${_proc_dir}/${_arg_socks}.pid" \
+     --DataDirectory "${_proc_dir}" \
+     --SocksBindAddress 127.0.0.1 \
+     --NewCircuitPeriod 15 \
+     --MaxCircuitDirtiness 15 \
+     --NumEntryGuards 8 \
+     --CircuitBuildTimeout 5 \
+     --ExitRelay 0 \
+     --RefuseUnknownExits 0 \
+     --ClientOnly 1 \
+     --StrictNodes 1 \
+     --AllowSingleHopCircuits 1 \
+     >>"$_log_stdout" 2>&1 ; _kstate="$?"
+```
 
 ### Proxy
 
@@ -422,14 +447,14 @@ multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy pr
 After launching, let's see the working processes:
 
 ```bash
-netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"        
-tcp        0      0 127.0.0.1:15379         0.0.0.0:*               LISTEN      32142/privoxy       
-tcp        0      0 127.0.0.1:15380         0.0.0.0:*               LISTEN      32159/privoxy       
-tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      32249/haproxy       
-tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      32249/haproxy       
-tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      31992/tor           
-tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      32051/tor           
-tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      31992/tor           
+netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"
+tcp        0      0 127.0.0.1:15379         0.0.0.0:*               LISTEN      32142/privoxy
+tcp        0      0 127.0.0.1:15380         0.0.0.0:*               LISTEN      32159/privoxy
+tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      32249/haproxy
+tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      32249/haproxy
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      31992/tor
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      32051/tor
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      31992/tor
 tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      32051/tor
 ```
 
@@ -468,7 +493,7 @@ Client
 To run the load balancer you need to add the `--proxy hpts` parameter to the command specified in the example.
 
 ```bash
-multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy hpts             
+multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy hpts
 
      Set processes: 2
            Created: 2
@@ -482,12 +507,12 @@ After launching, let's see the working processes:
 
 ```bash
 netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"
-tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      10343/haproxy       
-tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      10343/haproxy       
-tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      10127/tor           
-tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      10231/tor           
-tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      10127/tor           
-tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      10231/tor           
+tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      10343/haproxy
+tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      10343/haproxy
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      10127/tor
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      10231/tor
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      10127/tor
+tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      10231/tor
 tcp6       0      0 :::15379                :::*                    LISTEN      10341/node
 ```
 
@@ -539,14 +564,14 @@ multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy hp
 After launching, let's see the working processes:
 
 ```bash
-netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"                    
-tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      22286/haproxy       
-tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      22286/haproxy       
-tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      22110/tor           
-tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      22173/tor           
-tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      22110/tor           
-tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      22173/tor           
-tcp6       0      0 :::15379                :::*                    LISTEN      22264/node          
+netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"
+tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      22286/haproxy
+tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      22286/haproxy
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      22110/tor
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      22173/tor
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      22110/tor
+tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      22173/tor
+tcp6       0      0 :::15379                :::*                    LISTEN      22264/node
 tcp6       0      0 :::15380                :::*                    LISTEN      22280/node
 ```
 
@@ -572,15 +597,15 @@ The port numbers for the **TOR** are set by the user using the `--socks-port` pa
 
 If you want to view traffic statistics, go to http://127.0.0.1:16380/stats.
 
-Login: **ha_admin**
-
-Password: automatically generated (see in `etc/haproxy.cfg`)
-
-  > Default **HAProxy** statistics don't have authorization. If you have enable it please uncomment (templates/haproxy-template.cfg):
-  > 
+  > By default **HAProxy** statistics don't have authorization. If you want to enable this security please uncomment (templates/haproxy-template.cfg):
+  >
   > ```bash
   > # stats           auth ha_admin:__PASSWORD__
   > ```
+
+Login: **ha_admin**
+
+Password: automatically generated (see in `etc/haproxy.cfg`)
 
 ### Gateway
 
