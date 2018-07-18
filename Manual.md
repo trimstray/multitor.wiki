@@ -1,4 +1,4 @@
-### Welcome to the Multitor wiki! 
+### Welcome to the Multitor wiki!
 
 You can [file an issue](https://github.com/trimstray/multitor/issues) about it and ask that it be added.
 
@@ -114,6 +114,44 @@ If you want to change this, add `--haproxy` param.
 
 The default configuration file for **HAProxy** is in `templates/haproxy-template.cfg`.
 
+### SOCKS
+
+Communication architecture:
+
+```bash
+Client
+   |
+   |
+   |--------> TOR Instance (127.0.0.1:9000)
+   |
+   |--------> TOR Instance (127.0.0.1:9001)
+```
+
+To run the **TOR** socks processes:
+
+```bash
+multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900
+
+     Set processes: 2
+           Created: 2
+       Not created: 0
+  Control password: GjdwJmJvLlSkI136yC
+
+       Proxy state: disable (only tor)
+```
+
+After launching, let's see the working processes:
+
+```bash
+netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      642/tor
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      717/tor
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      642/tor
+tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      717/tor
+```
+
+It's initialize many **TOR** processes as quickly as possible. Generally for user-land programs, eg. web browsers.
+
 ### SOCKS Proxy
 
 Communication architecture:
@@ -132,18 +170,25 @@ To run the load balancer you need to add the `--proxy socks` parameter to the co
 
 ```bash
 multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy socks
+
+     Set processes: 2
+           Created: 2
+       Not created: 0
+  Control password: Gr0SQvfMGHkur4DFQ9
+
+       Proxy state: running (haproxy » socks)
 ```
 
 After launching, let's see the working processes:
 
 ```bash
-netstat -tapn | grep LISTEN | grep "tor\|haproxy"
-tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      28976/tor
-tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      29039/tor
-tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      28976/tor
-tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      29039/tor
-tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      29104/haproxy
-tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      29104/haproxy
+netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"
+tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      2773/haproxy
+tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      2773/haproxy
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      2589/tor
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      2666/tor
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      2589/tor
+tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      2666/tor
 ```
 
 In order to test the correctness of the setup, you can run the following command:
@@ -171,35 +216,98 @@ Communication architecture:
 ```bash
 Client
    |
-   |--------> HAProxy (127.0.0.1:16379)
+   |--------> Polipo (127.0.0.1:15379)
                  |
-                 |--------> Polipo Instance (127.0.0.1:8000)
-                 |             |
-                 |             |---------> TOR Instance (127.0.0.1:9000)
-                 |
-                 |--------> Polipo Instance (127.0.0.1:8001)
+                 |--------> HAProxy Instance (127.0.0.1:16379)
+                               |
+                               |---------> TOR Instance (127.0.0.1:9000)
                                |
                                |---------> TOR Instance (127.0.0.1:9001)
 ```
 
-To run the load balancer you need to add the `--proxy http` parameter to the command specified in the example.
+To run the load balancer you need to add the `--proxy polipo` parameter to the command specified in the example.
 
 ```bash
-multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy http
+multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy polipo
+
+     Set processes: 2
+           Created: 2
+       Not created: 0
+  Control password: 0euFHlsWsfvYYKeeH5
+
+       Proxy state: running (polipo » haproxy » socks)
 ```
 
 After launching, let's see the working processes:
 
 ```bash
-netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo"
-tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      32168/tor
-tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      32246/tor
-tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      32168/tor
-tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      32246/tor
-tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      32327/haproxy
-tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      32327/haproxy
-tcp        0      0 127.0.0.1:8000          0.0.0.0:*               LISTEN      32307/polipo
-tcp        0      0 127.0.0.1:8001          0.0.0.0:*               LISTEN      32320/polipo
+netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"
+tcp        0      0 127.0.0.1:15379         0.0.0.0:*               LISTEN      5867/polipo
+tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      5869/haproxy
+tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      5869/haproxy
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      5681/tor
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      5782/tor
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      5681/tor
+tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      5782/tor
+```
+
+In order to test the correctness of the setup, you can run the following command:
+
+```bash
+for i in $(seq 1 4) ; do \
+  printf "req %2d: " "$i" ; \
+  curl -k --location --proxy 127.0.0.1:15379 http://ipinfo.io/ip ; \
+done
+
+req  1: 178.209.42.84
+req  2: 185.100.85.61
+req  3: 178.209.42.84
+req  4: 185.100.85.61
+```
+
+###### Frontend: HAProxy, Broker: Polipo
+
+Communication architecture:
+
+```bash
+Client
+   |
+   |--------> HAProxy (127.0.0.1:16379)
+                 |
+                 |--------> Polipo Instance (127.0.0.1:15379)
+                 |             |
+                 |             |---------> TOR Instance (127.0.0.1:9000)
+                 |
+                 |--------> Polipo Instance (127.0.0.1:15380)
+                               |
+                               |---------> TOR Instance (127.0.0.1:9001)
+```
+
+To run the load balancer you need to add the `--proxy polipo --haproxy` parameters to the command specified in the example.
+
+```bash
+multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy polipo --haproxy
+
+     Set processes: 2
+           Created: 2
+       Not created: 0
+  Control password: BRtMEimbFRdZi4BvAp
+
+       Proxy state: running (haproxy » polipo » socks)
+```
+
+After launching, let's see the working processes:
+
+```bash
+netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"
+tcp        0      0 127.0.0.1:15379         0.0.0.0:*               LISTEN      11169/polipo
+tcp        0      0 127.0.0.1:15380         0.0.0.0:*               LISTEN      11182/polipo
+tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      11184/haproxy
+tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      11184/haproxy
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      11018/tor
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      11077/tor
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      11018/tor
+tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      11077/tor
 ```
 
 In order to test the correctness of the setup, you can run the following command:
@@ -216,13 +324,249 @@ req  3: 178.209.42.84
 req  4: 185.100.85.61
 ```
 
+###### Description
+
 In the default configuration, the **Polipo** cache has been **turned off** (look at the configuration template). If you set the network configuration in the browser so that the traffic passes through **HAProxy**, you must remember that browsers have their **own cache,** which can cause that each entry to the page will be from the same IP address. This is not a big problem because it is not always the case. After clearing the browser cache again, the web server will receive the request from a different IP address.
 
 > You can check it for example in the firefox browsers by installing the "*Empty Cache Button by mvm*" add-on and enter the [http://myexternalip.com/](http://myexternalip.com/) website.
 
+### Privoxy
+
+###### Frontend: Privoxy, Broker: HAProxy
+
+Communication architecture:
+
+```bash
+Client
+   |
+   |--------> Privoxy (127.0.0.1:15379)
+                 |
+                 |--------> HAProxy Instance (127.0.0.1:16379)
+                               |
+                               |---------> TOR Instance (127.0.0.1:9000)
+                               |
+                               |---------> TOR Instance (127.0.0.1:9001)
+```
+
+To run the load balancer you need to add the `--proxy privoxy` parameter to the command specified in the example.
+
+```bash
+multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy privoxy
+
+     Set processes: 2
+           Created: 2
+       Not created: 0
+  Control password: euyquAXx4nppbp7tbN
+
+       Proxy state: running (privoxy » haproxy » socks)
+```
+
+After launching, let's see the working processes:
+
+```bash
+netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"
+tcp        0      0 127.0.0.1:15379         0.0.0.0:*               LISTEN      28002/privoxy
+tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      28017/haproxy
+tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      28017/haproxy
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      27747/tor
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      27833/tor
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      27747/tor
+tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      27833/tor
+```
+
+In order to test the correctness of the setup, you can run the following command:
+
+```bash
+for i in $(seq 1 4) ; do \
+  printf "req %2d: " "$i" ; \
+  curl -k --location --proxy 127.0.0.1:15379 http://ipinfo.io/ip ; \
+done
+
+req  1: 178.209.42.84
+req  2: 185.100.85.61
+req  3: 178.209.42.84
+req  4: 185.100.85.61
+```
+
+###### Frontend: HAProxy, Broker: Privoxy
+
+Communication architecture:
+
+```bash
+Client
+   |
+   |--------> HAProxy (127.0.0.1:16379)
+                 |
+                 |--------> Privoxy Instance (127.0.0.1:15379)
+                 |             |
+                 |             |---------> TOR Instance (127.0.0.1:9000)
+                 |
+                 |--------> Privoxy Instance (127.0.0.1:15380)
+                               |
+                               |---------> TOR Instance (127.0.0.1:9001)
+```
+
+To run the load balancer you need to add the `--proxy privoxy --haproxy` parameters to the command specified in the example.
+
+```bash
+multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy privoxy --haproxy
+
+     Set processes: 2
+           Created: 2
+       Not created: 0
+  Control password: 15OSRWLFzNcuDuNb4D
+
+       Proxy state: running (haproxy » privoxy » socks)
+```
+
+After launching, let's see the working processes:
+
+```bash
+netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"        
+tcp        0      0 127.0.0.1:15379         0.0.0.0:*               LISTEN      32142/privoxy       
+tcp        0      0 127.0.0.1:15380         0.0.0.0:*               LISTEN      32159/privoxy       
+tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      32249/haproxy       
+tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      32249/haproxy       
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      31992/tor           
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      32051/tor           
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      31992/tor           
+tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      32051/tor
+```
+
+In order to test the correctness of the setup, you can run the following command:
+
+```bash
+for i in $(seq 1 4) ; do \
+  printf "req %2d: " "$i" ; \
+  curl -k --location --proxy 127.0.0.1:16379 http://ipinfo.io/ip ; \
+done
+
+req  1: 178.209.42.84
+req  2: 185.100.85.61
+req  3: 178.209.42.84
+req  4: 185.100.85.61
+```
+
+### HPTS (http-proxy-to-socks)
+
+###### Frontend: HPTS, Broker: HAProxy
+
+Communication architecture:
+
+```bash
+Client
+   |
+   |--------> HPTS (127.0.0.1:15379)
+                 |
+                 |--------> HAProxy Instance (127.0.0.1:16379)
+                               |
+                               |---------> TOR Instance (127.0.0.1:9000)
+                               |
+                               |---------> TOR Instance (127.0.0.1:9001)
+```
+
+To run the load balancer you need to add the `--proxy hpts` parameter to the command specified in the example.
+
+```bash
+multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy hpts             
+
+     Set processes: 2
+           Created: 2
+       Not created: 0
+  Control password: SnsaS80HcbU1qsJ4XO
+
+       Proxy state: running (hpts » haproxy » socks)
+```
+
+After launching, let's see the working processes:
+
+```bash
+netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"
+tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      10343/haproxy       
+tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      10343/haproxy       
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      10127/tor           
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      10231/tor           
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      10127/tor           
+tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      10231/tor           
+tcp6       0      0 :::15379                :::*                    LISTEN      10341/node
+```
+
+In order to test the correctness of the setup, you can run the following command:
+
+```bash
+for i in $(seq 1 4) ; do \
+  printf "req %2d: " "$i" ; \
+  curl -k --location --proxy 127.0.0.1:15379 http://ipinfo.io/ip ; \
+done
+
+req  1: 178.209.42.84
+req  2: 185.100.85.61
+req  3: 178.209.42.84
+req  4: 185.100.85.61
+```
+
+###### Frontend: HAProxy, Broker: HPTS
+
+Communication architecture:
+
+```bash
+Client
+   |
+   |--------> HAProxy (127.0.0.1:16379)
+                 |
+                 |--------> HPTS Instance (127.0.0.1:15379)
+                 |             |
+                 |             |---------> TOR Instance (127.0.0.1:9000)
+                 |
+                 |--------> HPTS Instance (127.0.0.1:15380)
+                               |
+                               |---------> TOR Instance (127.0.0.1:9001)
+```
+
+To run the load balancer you need to add the `--proxy hpts --haproxy` parameters to the command specified in the example.
+
+```bash
+multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900 --proxy hpts --haproxy
+
+     Set processes: 2
+           Created: 2
+       Not created: 0
+  Control password: OuPV0RLLuiJ1E2Lk6h
+
+       Proxy state: running (haproxy » hpts » socks)
+```
+
+After launching, let's see the working processes:
+
+```bash
+netstat -tapn | grep LISTEN | grep "tor\|haproxy\|polipo\|privoxy\|node"                    
+tcp        0      0 127.0.0.1:16379         0.0.0.0:*               LISTEN      22286/haproxy       
+tcp        0      0 127.0.0.1:16380         0.0.0.0:*               LISTEN      22286/haproxy       
+tcp        0      0 127.0.0.1:9000          0.0.0.0:*               LISTEN      22110/tor           
+tcp        0      0 127.0.0.1:9001          0.0.0.0:*               LISTEN      22173/tor           
+tcp        0      0 127.0.0.1:9900          0.0.0.0:*               LISTEN      22110/tor           
+tcp        0      0 127.0.0.1:9901          0.0.0.0:*               LISTEN      22173/tor           
+tcp6       0      0 :::15379                :::*                    LISTEN      22264/node          
+tcp6       0      0 :::15380                :::*                    LISTEN      22280/node
+```
+
+In order to test the correctness of the setup, you can run the following command:
+
+```bash
+for i in $(seq 1 4) ; do \
+  printf "req %2d: " "$i" ; \
+  curl -k --location --proxy 127.0.0.1:16379 http://ipinfo.io/ip ; \
+done
+
+req  1: 178.209.42.84
+req  2: 185.100.85.61
+req  3: 178.209.42.84
+req  4: 185.100.85.61
+```
+
 ### Port convention
 
-The port numbers for the **TOR** are set by the user using the `--socks-port` parameter. Additionally, the standard port on which **HAProxy** listens is **16379**. **Polipo** uses ports **1000** smaller than those set for **TOR**.
+The port numbers for the **TOR** are set by the user using the `--socks-port` parameter. Additionally, the standard port on which **HAProxy** listens is **16379** (and **16380** prot stats). **Polipo**, **Privoxy** and **hpts** uses ports **1000** smaller than those set for **HAProxy**.
 
 ### HAProxy stats interface
 
@@ -231,6 +575,12 @@ If you want to view traffic statistics, go to http://127.0.0.1:16380/stats.
 Login: **ha_admin**
 
 Password: automatically generated (see in `etc/haproxy.cfg`)
+
+  > Default **HAProxy** statistics don't have authorization. If you have enable it please uncomment (templates/haproxy-template.cfg):
+  > 
+  > ```bash
+  > # stats           auth ha_admin:__PASSWORD__
+  > ```
 
 ### Gateway
 
