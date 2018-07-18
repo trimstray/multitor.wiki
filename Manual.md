@@ -146,7 +146,6 @@ Communication architecture:
 ```bash
 Client
    |
-   |
    |--------> TOR Instance (127.0.0.1:9000)
    |
    |--------> TOR Instance (127.0.0.1:9001)
