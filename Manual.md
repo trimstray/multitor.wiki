@@ -28,6 +28,8 @@ Specifies the port number of the **TOR** process control. Increased by 1 for eac
 
 - `--control-port 9900`
 
+  > If there are connection problems after initiating the tool (eg. from the web browser), it may be necessary to wait a few moments for the full **TOR** connection established.
+
 ### Reviewing processes
 
 Examples of obtaining information about a given **TOR** process created by **multitor**:
