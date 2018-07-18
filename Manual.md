@@ -232,10 +232,6 @@ Login: **ha_admin**
 
 Password: automatically generated (see in `etc/haproxy.cfg`)
 
-### Polipo configuration interface
-
-If you wat to view or changed **Polipo** params, got to [http://127.0.0.1:8000/polipo/config](http://127.0.0.1:8000/polipo/config) (remember the right port number).
-
 ### Gateway
 
 If you are building a gateway for **TOR** connections, you can put **HAProxy** on an external IP address by changing the `bind` directive in **haproxy-template.cfg**:
@@ -243,6 +239,8 @@ If you are building a gateway for **TOR** connections, you can put **HAProxy** o
 ```bash
 bind 0.0.0.0:16379 name proxy
 ```
+
+  > This working only if `--haproxy` param set.
 
 ## Password authentication
 
