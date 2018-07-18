@@ -144,9 +144,11 @@ The default configuration file for **HAProxy** is in `templates/haproxy-template
 Communication architecture:
 
 ```bash
-Client
+Client_1
    |
    |--------> TOR Instance (127.0.0.1:9000)
+
+Client_2
    |
    |--------> TOR Instance (127.0.0.1:9001)
 ```
