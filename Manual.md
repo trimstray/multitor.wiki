@@ -4,6 +4,33 @@ You can [file an issue](https://github.com/trimstray/multitor/issues) about it a
 
 ---
 
+## Table of Contents
+
+  * [Creating processes](#creating-processes)
+  * [Reviewing processes](#reviewing-processes)
+  * [New TOR identity](#new-tor-identity)
+  * [TOR options](#tor-options)
+  * [Proxy](#proxy)
+  * [Output example](#output-example)
+- [Load balancing](#load-balancing)
+- [Types of connection](#types-of-connection)
+  * [SOCKS](#socks)
+  * [SOCKS Proxy](#socks-proxy)
+  * [Polipo](#polipo)
+    * [Frontend: Polipo, Broker: HAProxy](#frontend-polipo-broker-haproxy)
+    * [Frontend: HAProxy, Broker: Polipo](#frontend-haproxy-broker-polipo)
+    * [Summary](#summary)
+  * [Privoxy](#privoxy)
+    * [Frontend: Privoxy, Broker: HAProxy](#frontend-privoxy-broker-haproxy)
+    * [Frontend: HAProxy, Broker: Privoxy](#frontend-haproxy-broker-privoxy)
+  * [HPTS (http-proxy-to-socks)](#hpts-http-proxy-to-socks-)
+    * [Frontend: HPTS, Broker: HAProxy](#frontend-hpts-broker-haproxy)
+    * [Frontend: HAProxy, Broker: HPTS](#frontend-haproxy-broker-hpts)
+  * [Port convention](#port-convention)
+  * [HAProxy stats interface](#haproxy-stats-interface)
+  * [Gateway](#gateway)
+- [Password authentication](#password-authentication)
+
 ### Creating processes
 
 Then an example of starting the tool:
@@ -350,7 +377,7 @@ req  3: 178.209.42.84
 req  4: 185.100.85.61
 ```
 
-###### Description
+###### Summary
 
 In the default configuration, the **Polipo** cache has been **turned off** (look at the configuration template). If you set the network configuration in the browser so that the traffic passes through **HAProxy**, you must remember that browsers have their **own cache,** which can cause that each entry to the page will be from the same IP address. This is not a big problem because it is not always the case. After clearing the browser cache again, the web server will receive the request from a different IP address.
 
