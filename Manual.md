@@ -12,8 +12,8 @@ You can [file an issue](https://github.com/trimstray/multitor/issues) about it a
   * [TOR options](#tor-options)
   * [Proxy](#proxy)
   * [Output example](#output-example)
-- [Load balancing](#load-balancing)
-- [Types of connection](#types-of-connection)
+  * [Load balancing](#load-balancing)
+  * [Types of connection](#types-of-connection)
   * [SOCKS](#socks)
   * [SOCKS Proxy](#socks-proxy)
   * [Polipo](#polipo)
@@ -29,7 +29,7 @@ You can [file an issue](https://github.com/trimstray/multitor/issues) about it a
   * [Port convention](#port-convention)
   * [HAProxy stats interface](#haproxy-stats-interface)
   * [Gateway](#gateway)
-- [Password authentication](#password-authentication)
+  * [Password authentication](#password-authentication)
 
 ### Creating processes
 
