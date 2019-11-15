@@ -33,7 +33,7 @@ You can [file an issue](https://github.com/trimstray/multitor/issues) about it a
 
 ### Creating processes
 
-Then an example of starting the tool:
+Example of starting the tool:
 
 ```bash
 multitor --init 2 -u debian-tor --socks-port 9000 --control-port 9900
